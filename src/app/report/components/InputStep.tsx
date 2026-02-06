@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useEffect } from 'react';
 import {
   PatientDataSchema,
   BodyCompositionSchema,
@@ -28,8 +29,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useReportStore } from '@/lib/store/reportStore';
+import {
+  PdfUpload,
+  ExtractedDataReview,
+  PatientNotesInput,
+  CustomFields,
+} from '@/components/extraction';
 
-// Combined form schema
+// Combined form schema - body composition fields are now optional since they can be filled from extraction
 const FormSchema = z.object({
   // Patient data
   name: PatientDataSchema.shape.name,
@@ -38,7 +45,7 @@ const FormSchema = z.object({
   height: z.coerce.number().min(100).max(250),
   weight: z.coerce.number().min(30).max(300),
 
-  // Body composition
+  // Body composition (will be validated before submit)
   bodyFatPercentage: z.coerce.number().min(2).max(60),
   muscleMass: z.coerce.number().min(10).max(100),
   bmr: z.coerce.number().min(800).max(4000),
@@ -57,19 +64,39 @@ export function InputStep() {
   const form = useForm<FormData>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      name: '',
-      age: 30,
-      sex: 'male',
-      height: 170,
-      weight: 70,
-      bodyFatPercentage: 20,
-      muscleMass: 30,
-      bmr: 1500,
-      measurementMethod: 'bioimpedance',
-      activityLevel: 'moderate',
-      goal: 'maintenance',
+      name: store.patient?.name || '',
+      age: store.patient?.age || 30,
+      sex: store.patient?.sex || 'male',
+      height: store.patient?.height || 170,
+      weight: store.patient?.weight || 70,
+      bodyFatPercentage: store.bodyComposition?.bodyFatPercentage || 20,
+      muscleMass: store.bodyComposition?.muscleMass || 30,
+      bmr: store.bodyComposition?.bmr || 1500,
+      measurementMethod: store.bodyComposition?.measurementMethod || 'bioimpedance',
+      activityLevel: store.activityLevel || 'moderate',
+      goal: store.goal || 'maintenance',
     },
   });
+
+  // Watch for changes in store's patient and bodyComposition (from extraction)
+  useEffect(() => {
+    if (store.patient) {
+      form.setValue('name', store.patient.name);
+      form.setValue('age', store.patient.age);
+      form.setValue('sex', store.patient.sex);
+      form.setValue('height', store.patient.height);
+      form.setValue('weight', store.patient.weight);
+    }
+  }, [store.patient, form]);
+
+  useEffect(() => {
+    if (store.bodyComposition) {
+      form.setValue('bodyFatPercentage', store.bodyComposition.bodyFatPercentage);
+      form.setValue('muscleMass', store.bodyComposition.muscleMass);
+      form.setValue('bmr', store.bodyComposition.bmr);
+      form.setValue('measurementMethod', store.bodyComposition.measurementMethod);
+    }
+  }, [store.bodyComposition, form]);
 
   const onSubmit = (data: FormData) => {
     // Set patient data
@@ -102,7 +129,14 @@ export function InputStep() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="max-w-4xl mx-auto p-6 space-y-6">
+      {/* Section 1: PDF Upload */}
+      <PdfUpload />
+
+      {/* Section 1b: Extracted Data Review */}
+      <ExtractedDataReview />
+
+      {/* Section 2-6: Main Form */}
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Saisie des données</CardTitle>
@@ -110,7 +144,7 @@ export function InputStep() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* Patient Information */}
+              {/* Section 2: Patient Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Informations Patient</h3>
 
@@ -152,6 +186,7 @@ export function InputStep() {
                         <Select
                           onValueChange={field.onChange}
                           defaultValue={field.value}
+                          value={field.value}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -200,7 +235,7 @@ export function InputStep() {
                 </div>
               </div>
 
-              {/* Body Composition */}
+              {/* Section 3: Body Composition */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Composition Corporelle</h3>
 
@@ -258,6 +293,7 @@ export function InputStep() {
                         <Select
                           onValueChange={field.onChange}
                           defaultValue={field.value}
+                          value={field.value}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -280,7 +316,19 @@ export function InputStep() {
                 </div>
               </div>
 
-              {/* Objectives */}
+              {/* Section 4: Patient Notes */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Notes Patient</h3>
+                <PatientNotesInput />
+              </div>
+
+              {/* Section 5: Custom Parameters */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Paramètres personnalisés</h3>
+                <CustomFields />
+              </div>
+
+              {/* Section 6: Objectives */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Objectifs</h3>
 
@@ -293,6 +341,7 @@ export function InputStep() {
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
+                        value={field.value}
                       >
                         <FormControl>
                           <SelectTrigger>
@@ -331,6 +380,7 @@ export function InputStep() {
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
+                        value={field.value}
                       >
                         <FormControl>
                           <SelectTrigger>

@@ -6,7 +6,17 @@ import { useReportStore } from '@/lib/store/reportStore';
 
 export function ReviewStep() {
   const store = useReportStore();
-  const { patient, bodyComposition, bodyFatAnalysis, targets, activityLevel, goal } = store;
+  const {
+    patient,
+    bodyComposition,
+    bodyFatAnalysis,
+    targets,
+    activityLevel,
+    goal,
+    fastingWindow,
+    customProteinRatio,
+    extractedNotes,
+  } = store;
 
   if (!patient || !bodyComposition || !bodyFatAnalysis || !targets) {
     return (
@@ -166,14 +176,23 @@ export function ReviewStep() {
             <div className="bg-[#0096c9] bg-opacity-10 p-4 rounded-md border-2 border-[#0096c9]">
               <p className="text-sm text-muted-foreground">Apport protéique recommandé</p>
               <p className="text-2xl font-bold text-[#0096c9]">
-                {Math.round(targets.proteinGrams)} g/jour
+                {customProteinRatio !== null
+                  ? Math.round(customProteinRatio * patient.weight)
+                  : Math.round(targets.proteinGrams)}{' '}
+                g/jour
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 Fourchette: {Math.round(targets.proteinRange.min)}-
                 {Math.round(targets.proteinRange.max)} g
               </p>
               <p className="text-xs text-muted-foreground">
-                Ratio: {targets.proteinRatioUsed.toFixed(1)} g/kg
+                Ratio: {customProteinRatio !== null
+                  ? customProteinRatio.toFixed(1)
+                  : targets.proteinRatioUsed.toFixed(1)}{' '}
+                g/kg
+                {customProteinRatio !== null && (
+                  <span className="text-[#8cc63f] font-medium"> (personnalisé)</span>
+                )}
               </p>
             </div>
           </div>
@@ -184,6 +203,110 @@ export function ReviewStep() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Custom Parameters */}
+      {(fastingWindow.eatingStartTime !== '12:00' ||
+        fastingWindow.eatingEndTime !== '20:00' ||
+        customProteinRatio !== null) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">Paramètres personnalisés</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {(fastingWindow.eatingStartTime !== '12:00' ||
+              fastingWindow.eatingEndTime !== '20:00') && (
+              <div className="bg-slate-50 p-3 rounded-md">
+                <p className="text-sm text-muted-foreground">Fenêtre alimentaire</p>
+                <p className="font-medium">
+                  {fastingWindow.eatingStartTime} - {fastingWindow.eatingEndTime}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {(() => {
+                    const [startHour, startMin] = fastingWindow.eatingStartTime
+                      .split(':')
+                      .map(Number);
+                    const [endHour, endMin] = fastingWindow.eatingEndTime.split(':').map(Number);
+                    const startMinutes = startHour * 60 + startMin;
+                    const endMinutes = endHour * 60 + endMin;
+                    const eatingWindowMinutes =
+                      endMinutes > startMinutes
+                        ? endMinutes - startMinutes
+                        : 1440 - startMinutes + endMinutes;
+                    const fastingWindowMinutes = 1440 - eatingWindowMinutes;
+                    const eatingHours = Math.floor(eatingWindowMinutes / 60);
+                    const fastingHours = Math.floor(fastingWindowMinutes / 60);
+                    return `${fastingHours}h de jeûne / ${eatingHours}h d'alimentation`;
+                  })()}
+                </p>
+              </div>
+            )}
+            {customProteinRatio !== null && (
+              <div className="bg-slate-50 p-3 rounded-md">
+                <p className="text-sm text-muted-foreground">Ratio protéines personnalisé</p>
+                <p className="font-medium">
+                  {customProteinRatio.toFixed(1)} g/kg
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Au lieu du ratio calculé de {targets.proteinRatioUsed.toFixed(1)} g/kg
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Extracted Notes Summary */}
+      {extractedNotes && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">Notes patient</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {extractedNotes.allergies.length > 0 && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Allergies</p>
+                <p className="text-sm">{extractedNotes.allergies.join(', ')}</p>
+              </div>
+            )}
+            {extractedNotes.foodPreferences.length > 0 && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Préférences alimentaires</p>
+                <p className="text-sm">{extractedNotes.foodPreferences.join(', ')}</p>
+              </div>
+            )}
+            {extractedNotes.foodDislikes.length > 0 && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Aversions alimentaires</p>
+                <p className="text-sm">{extractedNotes.foodDislikes.join(', ')}</p>
+              </div>
+            )}
+            {extractedNotes.culturalBackground && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Contexte culturel</p>
+                <p className="text-sm">{extractedNotes.culturalBackground}</p>
+              </div>
+            )}
+            {extractedNotes.healthConditions.length > 0 && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Conditions de santé</p>
+                <p className="text-sm">{extractedNotes.healthConditions.join(', ')}</p>
+              </div>
+            )}
+            {extractedNotes.otherNotes && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Autres notes</p>
+                <p className="text-sm">{extractedNotes.otherNotes}</p>
+              </div>
+            )}
+            <div className="pt-2 border-t">
+              <p className="text-xs text-muted-foreground">
+                Confiance de l&apos;extraction:{' '}
+                <span className="font-medium capitalize">{extractedNotes.confidence}</span>
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Action Buttons */}
       <div className="flex gap-4">
