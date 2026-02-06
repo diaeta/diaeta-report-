@@ -1,4 +1,5 @@
 import { StyleSheet, Font } from '@react-pdf/renderer';
+import path from 'path';
 
 // Diaeta brand colors
 export const COLORS = {
@@ -11,20 +12,26 @@ export const COLORS = {
   highlight: '#f5f5f5',   // Light gray highlight
 } as const;
 
+// Absolute path to public/ for server-side PDF rendering
+const publicDir = path.join(process.cwd(), 'public');
+
 // Register Inter font family
 // Using try/catch to allow fallback to Helvetica if fonts fail to load
 try {
   Font.register({
     family: 'Inter',
     fonts: [
-      { src: '/fonts/Inter-Regular.ttf', fontWeight: 400 },
-      { src: '/fonts/Inter-SemiBold.ttf', fontWeight: 600 },
-      { src: '/fonts/Inter-Bold.ttf', fontWeight: 700 },
+      { src: path.join(publicDir, 'fonts', 'Inter-Regular.ttf'), fontWeight: 400 },
+      { src: path.join(publicDir, 'fonts', 'Inter-SemiBold.ttf'), fontWeight: 600 },
+      { src: path.join(publicDir, 'fonts', 'Inter-Bold.ttf'), fontWeight: 700 },
     ],
   });
 } catch (error) {
   console.warn('Failed to register Inter fonts, falling back to Helvetica:', error);
 }
+
+// Absolute path to logo for server-side PDF rendering
+export const LOGO_PATH = path.join(publicDir, 'logo-diaeta.png');
 
 // PDF StyleSheet
 export const styles = StyleSheet.create({
