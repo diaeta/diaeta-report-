@@ -9,6 +9,9 @@ import {
   type GeneratedContent,
   type ReportData,
   type WorkflowStep,
+  type ExtractedBodyComposition,
+  type ExtractedPatientNotes,
+  type FastingWindow,
 } from '@/types/report';
 import {
   calculateBMR,
@@ -30,6 +33,17 @@ interface ReportStore {
   generatedContent: GeneratedContent | null;
   approved: boolean;
 
+  // Extraction state
+  pdfFile: File | null;
+  extractedBodyComposition: ExtractedBodyComposition | null;
+  patientNotes: string;
+  extractedNotes: ExtractedPatientNotes | null;
+  fastingWindow: FastingWindow;
+  customProteinRatio: number | null;
+  isExtractingPdf: boolean;
+  isExtractingNotes: boolean;
+  extractionError: string | null;
+
   // Actions
   setStep: (step: WorkflowStep) => void;
   setPatient: (patient: PatientData) => void;
@@ -41,6 +55,19 @@ interface ReportStore {
   approve: () => void;
   reset: () => void;
   getReportData: () => ReportData | null;
+
+  // Extraction actions
+  setPdfFile: (file: File | null) => void;
+  setExtractedBodyComposition: (data: ExtractedBodyComposition | null) => void;
+  updateExtractedField: (field: string, value: number | null) => void;
+  setPatientNotes: (notes: string) => void;
+  setExtractedNotes: (notes: ExtractedPatientNotes | null) => void;
+  setFastingWindow: (window: FastingWindow) => void;
+  setCustomProteinRatio: (ratio: number | null) => void;
+  setIsExtractingPdf: (v: boolean) => void;
+  setIsExtractingNotes: (v: boolean) => void;
+  setExtractionError: (error: string | null) => void;
+  applyExtractedToBodyComposition: () => void;
 }
 
 export const useReportStore = create<ReportStore>((set, get) => ({
@@ -54,6 +81,17 @@ export const useReportStore = create<ReportStore>((set, get) => ({
   bodyFatAnalysis: null,
   generatedContent: null,
   approved: false,
+
+  // Extraction initial state
+  pdfFile: null,
+  extractedBodyComposition: null,
+  patientNotes: '',
+  extractedNotes: null,
+  fastingWindow: { eatingStartTime: '12:00', eatingEndTime: '20:00' },
+  customProteinRatio: null,
+  isExtractingPdf: false,
+  isExtractingNotes: false,
+  extractionError: null,
 
   // Actions
   setStep: (step) => set({ step }),
@@ -161,7 +199,109 @@ export const useReportStore = create<ReportStore>((set, get) => ({
       bodyFatAnalysis: null,
       generatedContent: null,
       approved: false,
+      pdfFile: null,
+      extractedBodyComposition: null,
+      patientNotes: '',
+      extractedNotes: null,
+      fastingWindow: { eatingStartTime: '12:00', eatingEndTime: '20:00' },
+      customProteinRatio: null,
+      isExtractingPdf: false,
+      isExtractingNotes: false,
+      extractionError: null,
     }),
+
+  // Extraction actions
+  setPdfFile: (file) => set({ pdfFile: file }),
+
+  setExtractedBodyComposition: (data) => set({ extractedBodyComposition: data }),
+
+  updateExtractedField: (field, value) => {
+    const { extractedBodyComposition } = get();
+    if (!extractedBodyComposition) return;
+
+    set({
+      extractedBodyComposition: {
+        ...extractedBodyComposition,
+        [field]: value,
+      },
+    });
+  },
+
+  setPatientNotes: (notes) => set({ patientNotes: notes }),
+
+  setExtractedNotes: (notes) => set({ extractedNotes: notes }),
+
+  setFastingWindow: (window) => set({ fastingWindow: window }),
+
+  setCustomProteinRatio: (ratio) => set({ customProteinRatio: ratio }),
+
+  setIsExtractingPdf: (v) => set({ isExtractingPdf: v }),
+
+  setIsExtractingNotes: (v) => set({ isExtractingNotes: v }),
+
+  setExtractionError: (error) => set({ extractionError: error }),
+
+  applyExtractedToBodyComposition: () => {
+    const { extractedBodyComposition, patient } = get();
+    if (!extractedBodyComposition) return;
+
+    // Apply extracted body composition values (only non-null values)
+    const newBodyComposition: Partial<BodyComposition> = {};
+    if (extractedBodyComposition.bodyFatPercentage !== null) {
+      newBodyComposition.bodyFatPercentage = extractedBodyComposition.bodyFatPercentage;
+    }
+    if (extractedBodyComposition.muscleMass !== null) {
+      newBodyComposition.muscleMass = extractedBodyComposition.muscleMass;
+    }
+    if (extractedBodyComposition.bmr !== null) {
+      newBodyComposition.bmr = extractedBodyComposition.bmr;
+    }
+
+    // If we have existing body composition, merge with it
+    const currentBodyComp = get().bodyComposition;
+    if (currentBodyComp) {
+      set({
+        bodyComposition: {
+          ...currentBodyComp,
+          ...newBodyComposition,
+        },
+      });
+    } else if (Object.keys(newBodyComposition).length > 0) {
+      // Create new body composition with defaults for missing required fields
+      set({
+        bodyComposition: {
+          bodyFatPercentage: newBodyComposition.bodyFatPercentage || 0,
+          muscleMass: newBodyComposition.muscleMass || 0,
+          bmr: newBodyComposition.bmr || 0,
+          measurementMethod: 'other',
+          measurementError: 3,
+        },
+      });
+    }
+
+    // Apply extracted patient data (weight, height, age)
+    if (patient) {
+      const newPatient: Partial<PatientData> = {};
+      if (extractedBodyComposition.weight !== null) {
+        newPatient.weight = extractedBodyComposition.weight;
+      }
+      if (extractedBodyComposition.height !== null) {
+        newPatient.height = extractedBodyComposition.height;
+      }
+      if (extractedBodyComposition.age !== null) {
+        newPatient.age = extractedBodyComposition.age;
+      }
+
+      if (Object.keys(newPatient).length > 0) {
+        set({
+          patient: {
+            ...patient,
+            ...newPatient,
+          },
+        });
+      }
+    }
+  },
 
   getReportData: () => {
     const state = get();
