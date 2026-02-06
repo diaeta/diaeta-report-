@@ -4,11 +4,11 @@
 
 **Milestone:** 1 (v1 Release)
 **Phase:** 1 of 4 (Foundation & Document Generation)
-**Plan:** 3 of 5
+**Plan:** 4 of 5
 **Status:** In progress
-**Last activity:** 2026-02-06 - Completed 01-03-PLAN.md
+**Last activity:** 2026-02-06 - Completed 01-04-PLAN.md
 
-**Progress:** ███░░ (60% of phase 1 complete, 3/5 plans)
+**Progress:** ████░ (80% of phase 1 complete, 4/5 plans)
 
 ## Project Reference
 
@@ -23,12 +23,12 @@ See: .planning/PROJECT.md (updated 2026-02-06)
 
 | Phase | Name | Status | Plans | Requirements |
 |-------|------|--------|-------|--------------|
-| 1 | Foundation & Document Generation | ◐ In Progress | 3/5 | 9 |
+| 1 | Foundation & Document Generation | ◐ In Progress | 4/5 | 9 |
 | 2 | Data Input & Extraction | ○ Pending | 0/? | 7 |
 | 3 | Personalization & Content | ○ Pending | 0/? | 16 |
 | 4 | Multi-Language Support | ○ Pending | 0/? | 3 |
 
-**Overall:** 3/20 plans complete (15%)
+**Overall:** 4/20 plans complete (20%)
 
 ## Accumulated Context
 
@@ -46,6 +46,10 @@ See: .planning/PROJECT.md (updated 2026-02-06)
 | Inter font from Google Fonts | Open license, professional appearance, safe for PDF embedding | 01-03 | All PDF documents render with Inter font family |
 | @react-pdf/renderer constraints | Avoid unsupported CSS (gap, box-shadow, shorthand borders) | 01-03 | PDF StyleSheet uses separate border properties and margins instead of gap |
 | French wellness disclaimer | VALID-04 requirement for non-medical wellness context | 01-03 | All reports include disclaimer that content is informational, not medical advice |
+| Zustand for workflow state | Simple API, no provider boilerplate, excellent TypeScript support | 01-04 | Workflow state managed with Zustand store instead of React Context |
+| Server-side PDF generation | @react-pdf/renderer adds ~2MB to bundle if client-side | 01-04 | PDF API generates on server with streaming response |
+| Activity level mapping for protein | Protein requirements differ by activity intensity | 01-04 | sedentary->sedentary, very_active->athlete, others->active for protein calculation |
+| Caloric target adjustments | Evidence-based adjustments for nutrition goals | 01-04 | maintenance=TDEE, fat_loss=TDEE*0.8, muscle_gain=TDEE*1.1 |
 
 ### Tech Stack Established
 
@@ -57,6 +61,7 @@ See: .planning/PROJECT.md (updated 2026-02-06)
 - **Forms:** react-hook-form 7.54.2
 - **Testing:** vitest 3.0.0, @testing-library/react 16.1.0
 - **UI Components:** shadcn/ui (New York style, Slate colors)
+- **Icons:** lucide-react
 
 ## Next Action
 
@@ -75,13 +80,14 @@ Continue Phase 1: Execute remaining plans (01-04 through 01-05) or plan next if 
 | 2026-02-06 | Plan 01-01 executed | Next.js project + type system (5 min) |
 | 2026-02-06 | Plan 01-02 executed | Calculation engine with TDD (4 min, 44 tests) |
 | 2026-02-06 | Plan 01-03 executed | PDF template with branding (4 min, 12 files) |
+| 2026-02-06 | Plan 01-04 executed | Report workflow with state + UI (6 min, 11 files) |
 
 ## Session Continuity
 
-**Last session:** 2026-02-06 20:20:31Z
-**Stopped at:** Completed 01-03-PLAN.md
+**Last session:** 2026-02-06 21:10:54Z
+**Stopped at:** Completed 01-04-PLAN.md
 **Resume file:** None
 
 ---
 *State initialized: 2026-02-06*
-*Last updated: 2026-02-06 after plan 01-03 execution*
+*Last updated: 2026-02-06 after plan 01-04 execution*
