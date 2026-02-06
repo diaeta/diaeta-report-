@@ -67,6 +67,7 @@ export const ExtractedBodyCompositionSchema = z.object({
   weight: z.number().min(30).max(300).nullable(),
   height: z.number().min(100).max(250).nullable(),
   age: z.number().int().min(1).max(120).nullable(),
+  confidence: z.record(z.enum(['high', 'medium', 'low'])),
 });
 
 // Type exports for use with z.infer

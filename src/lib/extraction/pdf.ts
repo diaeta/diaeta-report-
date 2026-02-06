@@ -10,7 +10,8 @@ import type { ExtractedBodyComposition, ConfidenceLevel } from '@/types/report';
 export async function extractTextFromPDF(buffer: Buffer): Promise<string> {
   try {
     const { text } = await extractText(buffer);
-    return text;
+    // unpdf returns text as string[] or string, normalize to string
+    return Array.isArray(text) ? text.join('\n') : text;
   } catch (error) {
     throw new Error(`Failed to extract text from PDF: ${error instanceof Error ? error.message : String(error)}`);
   }
