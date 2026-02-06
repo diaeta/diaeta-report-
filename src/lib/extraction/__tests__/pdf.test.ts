@@ -203,4 +203,57 @@ describe('extractBodyCompositionFromText', () => {
       expect(result.confidence.bmr).toBe('high');
     });
   });
+
+  describe('Real Diaeta PDF format', () => {
+    it('should extract BMR with comma thousands separator', () => {
+      const text = 'MÉTABOLISME DE BASE\nValeur Calculée 1,421 kcal';
+      const result = extractBodyCompositionFromText(text);
+      expect(result.bmr).toBe(1421);
+      expect(result.confidence.bmr).toBe('high');
+    });
+
+    it('should extract body fat with "brute" variant', () => {
+      const text = 'Masse grasse brute 30.28 %';
+      const result = extractBodyCompositionFromText(text);
+      expect(result.bodyFatPercentage).toBe(30.28);
+      expect(result.confidence.bodyFatPercentage).toBe('high');
+    });
+
+    it('should extract muscle mass from multiline format', () => {
+      const text = 'MASSE MUSCULAIRE\nSQUELETTIQUE\nValeur Calculée 22.22 kg';
+      const result = extractBodyCompositionFromText(text);
+      expect(result.muscleMass).toBe(22.22);
+      expect(result.confidence.muscleMass).toBe('high');
+    });
+
+    it('should extract weight from Diaeta header format', () => {
+      const text = '3937434 - 29 ans - 167 cm - 63.40 kg - Mesure du 02 février 2026';
+      const result = extractBodyCompositionFromText(text);
+      expect(result.weight).toBe(63.4);
+      expect(result.age).toBe(29);
+      expect(result.height).toBe(167);
+    });
+
+    it('should extract all values from full Diaeta report', () => {
+      const text = [
+        '3937434 - 29 ans - 167 cm - 63.40 kg - Mesure du 02 février 2026 - 17:56',
+        '',
+        'MASSE MUSCULAIRE',
+        'SQUELETTIQUE',
+        'Valeur Calculée 22.22 kg',
+        '',
+        'Masse grasse brute 30.28 %',
+        '',
+        'MÉTABOLISME DE BASE',
+        'Valeur Calculée 1,421 kcal',
+      ].join('\n');
+      const result = extractBodyCompositionFromText(text);
+      expect(result.age).toBe(29);
+      expect(result.height).toBe(167);
+      expect(result.weight).toBe(63.4);
+      expect(result.bodyFatPercentage).toBe(30.28);
+      expect(result.muscleMass).toBe(22.22);
+      expect(result.bmr).toBe(1421);
+    });
+  });
 });

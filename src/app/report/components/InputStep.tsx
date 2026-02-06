@@ -78,25 +78,25 @@ export function InputStep() {
     },
   });
 
-  // Watch for changes in store's patient and bodyComposition (from extraction)
+  // Watch for extracted data being applied — update form fields directly
   useEffect(() => {
-    if (store.patient) {
-      form.setValue('name', store.patient.name);
-      form.setValue('age', store.patient.age);
-      form.setValue('sex', store.patient.sex);
-      form.setValue('height', store.patient.height);
-      form.setValue('weight', store.patient.weight);
-    }
-  }, [store.patient, form]);
+    const extracted = store.extractedBodyComposition;
+    const bodyComp = store.bodyComposition;
+    if (!bodyComp) return;
 
-  useEffect(() => {
-    if (store.bodyComposition) {
-      form.setValue('bodyFatPercentage', store.bodyComposition.bodyFatPercentage);
-      form.setValue('muscleMass', store.bodyComposition.muscleMass);
-      form.setValue('bmr', store.bodyComposition.bmr);
-      form.setValue('measurementMethod', store.bodyComposition.measurementMethod);
+    // Body composition fields from extraction
+    form.setValue('bodyFatPercentage', bodyComp.bodyFatPercentage);
+    form.setValue('muscleMass', bodyComp.muscleMass);
+    form.setValue('bmr', bodyComp.bmr);
+    form.setValue('measurementMethod', bodyComp.measurementMethod);
+
+    // Patient fields from extracted data (height, weight, age)
+    if (extracted) {
+      if (extracted.height !== null) form.setValue('height', extracted.height);
+      if (extracted.weight !== null) form.setValue('weight', extracted.weight);
+      if (extracted.age !== null) form.setValue('age', extracted.age);
     }
-  }, [store.bodyComposition, form]);
+  }, [store.bodyComposition, store.extractedBodyComposition, form]);
 
   const onSubmit = (data: FormData) => {
     // Set patient data
