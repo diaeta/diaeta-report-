@@ -13,11 +13,11 @@
 **Plans:** 5 plans (4 waves)
 
 Plans:
-- [ ] 01-01-PLAN.md - Project setup + type definitions
-- [ ] 01-02-PLAN.md - TDD: BMR, TDEE, protein, body composition calculations
-- [ ] 01-03-PLAN.md - PDF template + Diaeta branding
-- [ ] 01-04-PLAN.md - Workflow store + UI (Input/Review/Export)
-- [ ] 01-05-PLAN.md - Landing page + end-to-end verification
+- [x] 01-01-PLAN.md - Project setup + type definitions
+- [x] 01-02-PLAN.md - TDD: BMR, TDEE, protein, body composition calculations
+- [x] 01-03-PLAN.md - PDF template + Diaeta branding
+- [x] 01-04-PLAN.md - Workflow store + UI (Input/Review/Export)
+- [x] 01-05-PLAN.md - Landing page + end-to-end verification
 
 **Requirements:**
 - REPORT-01: Diaeta branding (logo, colors)
@@ -135,4 +135,4 @@ Phase 4 (Multi-Language) --- depends on content from Phase 3
 
 ---
 *Roadmap created: 2026-02-06*
-*Last updated: 2026-02-06 after Phase 1 planning*
+*Last updated: 2026-02-06 after Phase 1 completion*
