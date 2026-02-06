@@ -21,7 +21,7 @@ export function DiaetaReport({ data, generatedDate = new Date() }: DiaetaReportP
       <Page size="A4" style={styles.page}>
         <Header patientName={data.patient.name} date={formattedDate} />
 
-        <Text style={styles.reportTitle}>Rapport d'Analyse Diététique</Text>
+        <Text style={styles.reportTitle}>Rapport d&apos;Analyse Diététique</Text>
 
         {/* Patient Information Section */}
         <Section title="Informations Patient">

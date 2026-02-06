@@ -77,7 +77,7 @@ describe('TDEE Calculation', () => {
         height: 180,
         age: 30,
         sex: 'male',
-        activityLevel: 'invalid' as any,
+        activityLevel: 'invalid' as ActivityLevel,
       });
     }).toThrow();
   });

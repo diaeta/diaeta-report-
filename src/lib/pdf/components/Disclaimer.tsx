@@ -10,11 +10,11 @@ export function Disclaimer() {
         standardisés et des recommandations nutritionnelles générales. Il ne constitue pas
         un avis médical, un diagnostic ou un plan de traitement. Les informations contenues
         dans ce document sont à titre informatif uniquement et ne doivent pas remplacer les
-        conseils d'un professionnel de santé qualifié.
+        conseils d&apos;un professionnel de santé qualifié.
       </Text>
       <Text style={styles.disclaimerText}>
         Consultez toujours votre médecin ou un diététicien agréé avant de commencer tout
-        nouveau régime alimentaire ou programme d'exercice, en particulier si vous avez des
+        nouveau régime alimentaire ou programme d&apos;exercice, en particulier si vous avez des
         conditions médicales préexistantes, des allergies alimentaires ou si vous prenez des
         médicaments.
       </Text>

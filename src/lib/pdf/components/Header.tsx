@@ -10,6 +10,7 @@ export function Header({ patientName, date }: HeaderProps) {
   return (
     <View style={styles.header}>
       <View style={styles.headerContent}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
         <Image src="/logo-diaeta.png" style={styles.logo} />
         <View>
           <Text style={styles.headerText}>{patientName}</Text>
