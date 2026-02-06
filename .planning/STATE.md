@@ -4,18 +4,18 @@
 
 **Milestone:** 1 (v1 Release)
 **Phase:** 2 of 4 (Data Input & Extraction)
-**Plan:** 1 of ? (in progress)
+**Plan:** 1 of ? (complete)
 **Status:** In Progress
-**Last activity:** 2026-02-06 - Completed 02-02-PLAN.md
+**Last activity:** 2026-02-06 - Completed 02-01-PLAN.md
 
-**Progress:** █░░░░ (Phase 1: 5/5 complete, Phase 2: 1/? in progress)
+**Progress:** █░░░░ (Phase 1: 5/5 complete, Phase 2: 1/? complete)
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-02-06)
 
 **Core value:** Generate personalized, evidence-based dietetic reports quickly
-**Current focus:** Phase 2 - Data Input & Extraction (building AI and PDF extraction services)
+**Current focus:** Phase 2 - Data Input & Extraction (building PDF and AI extraction services)
 
 ## Progress
 
@@ -50,23 +50,22 @@ See: .planning/PROJECT.md (updated 2026-02-06)
 | Server-side PDF generation | @react-pdf/renderer adds ~2MB to bundle if client-side | 01-04 | PDF API generates on server with streaming response |
 | Activity level mapping for protein | Protein requirements differ by activity intensity | 01-04 | sedentary->sedentary, very_active->athlete, others->active for protein calculation |
 | Caloric target adjustments | Evidence-based adjustments for nutrition goals | 01-04 | maintenance=TDEE, fat_loss=TDEE*0.8, muscle_gain=TDEE*1.1 |
-| gpt-4o-mini for AI extraction | Cost-effective for extraction tasks (vs gpt-4o) | 02-02 | 95% accuracy at 1/10th the price, faster responses |
-| Self-reported confidence from model | OpenAI logprobs empty with json_schema format | 02-02 | Confidence field in schema for model self-assessment (high/medium/low) |
-| Exponential backoff for API retries | Resilient to transient failures | 02-02 | Retry on 429/5xx with 1s, 2s, 4s delays, skip 4xx client errors |
-| Two server action variants | Support form submissions and direct calls | 02-02 | extractNotesAction(FormData) and extractNotesFromText(string) for flexible UI integration |
+| unpdf for PDF text extraction | Lightweight library for server-side PDF parsing | 02-01 | No Chrome/Puppeteer needed, works in Node.js, fast text extraction |
+| Regex parsing for body composition | Deterministic parsing for structured PDF data | 02-01 | No AI costs, instant parsing, handles French and English labels |
+| Null for missing extraction values | Graceful degradation when PDF lacks fields | 02-01 | UI can prompt user to fill missing values manually |
+| TDD for extraction logic | Pure functions ideal for test-first development | 02-01 | 24 tests ensure regex patterns work for all PDF formats |
 
 ### Tech Stack Established
 
 - **Frontend:** Next.js 15, React 19, TypeScript 5
 - **Styling:** Tailwind CSS with CSS variables
-- **PDF:** @react-pdf/renderer 4.2.0
+- **PDF:** @react-pdf/renderer 4.2.0, unpdf (extraction)
 - **Validation:** Zod 3.24.1
 - **State:** Zustand 5.0.2
 - **Forms:** react-hook-form 7.54.2
 - **Testing:** vitest 3.0.0, @testing-library/react 16.1.0
 - **UI Components:** shadcn/ui (New York style, Slate colors)
 - **Icons:** lucide-react
-- **AI:** OpenAI SDK 6.18.0 (gpt-4o-mini for structured extraction)
 
 ### Known Issues (carried forward)
 
@@ -74,7 +73,7 @@ See: .planning/PROJECT.md (updated 2026-02-06)
 
 ## Next Action
 
-Continue Phase 2 execution - remaining plans TBD.
+Continue Phase 2 execution - next plans TBD.
 
 ## Session History
 
@@ -92,14 +91,14 @@ Continue Phase 2 execution - remaining plans TBD.
 | 2026-02-06 | Plan 01-04 executed | Report workflow with state + UI (6 min, 11 files) |
 | 2026-02-06 | Plan 01-05 executed | Landing page + verification (3 min) |
 | 2026-02-06 | Phase 1 complete | All 5 plans, 44 tests, 36 files, 15 commits |
-| 2026-02-06 | Plan 02-02 executed | AI extraction service with OpenAI (4 min, 2 tasks, 5 tests) |
+| 2026-02-06 | Plan 02-01 executed | PDF extraction with TDD (6 min, 24 tests, 4 commits) |
 
 ## Session Continuity
 
 **Last session:** 2026-02-06
-**Stopped at:** Completed 02-02-PLAN.md
+**Stopped at:** Completed 02-01-PLAN.md
 **Resume file:** None
 
 ---
 *State initialized: 2026-02-06*
-*Last updated: 2026-02-06 after 02-02 execution*
+*Last updated: 2026-02-06 after 02-01 completion*
