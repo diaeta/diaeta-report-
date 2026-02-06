@@ -26,11 +26,11 @@ async function extractWithRetry<T>(
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
       return await fn();
-    } catch (error: any) {
-      lastError = error;
+    } catch (error: unknown) {
+      lastError = error as Error;
 
       // Check if error is retryable
-      const statusCode = error?.status || error?.response?.status;
+      const statusCode = (error as { status?: number; response?: { status?: number } })?.status || (error as { status?: number; response?: { status?: number } })?.response?.status;
       const isRateLimitError = statusCode === 429;
       const isServerError = statusCode && statusCode >= 500 && statusCode < 600;
 
