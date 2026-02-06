@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     const filename = `rapport_diaeta_${safeFilename}_${new Date().toISOString().split('T')[0]}.pdf`;
 
     // Return streaming response
-    return new NextResponse(stream as any, {
+    return new NextResponse(stream as unknown as ReadableStream, {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${filename}"`,
