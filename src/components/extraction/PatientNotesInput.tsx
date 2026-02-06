@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { useReportStore } from '@/lib/store/reportStore';
 import { extractNotesFromText } from '@/app/actions/extract-notes';
