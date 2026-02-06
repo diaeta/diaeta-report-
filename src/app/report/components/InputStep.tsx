@@ -39,7 +39,6 @@ import {
 // Combined form schema - body composition fields are now optional since they can be filled from extraction
 const FormSchema = z.object({
   // Patient data
-  name: PatientDataSchema.shape.name,
   age: z.coerce.number().int().min(18).max(120),
   sex: PatientDataSchema.shape.sex,
   height: z.coerce.number().min(100).max(250),
@@ -64,7 +63,6 @@ export function InputStep() {
   const form = useForm<FormData>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      name: store.patient?.name || '',
       age: store.patient?.age || 30,
       sex: store.patient?.sex || 'male',
       height: store.patient?.height || 170,
@@ -78,30 +76,28 @@ export function InputStep() {
     },
   });
 
-  // Watch for extracted data being applied — update form fields directly
+  // Watch for extracted data being applied — reset form with new values
   useEffect(() => {
     const extracted = store.extractedBodyComposition;
     const bodyComp = store.bodyComposition;
     if (!bodyComp) return;
 
-    // Body composition fields from extraction
-    form.setValue('bodyFatPercentage', bodyComp.bodyFatPercentage);
-    form.setValue('muscleMass', bodyComp.muscleMass);
-    form.setValue('bmr', bodyComp.bmr);
-    form.setValue('measurementMethod', bodyComp.measurementMethod);
-
-    // Patient fields from extracted data (height, weight, age)
-    if (extracted) {
-      if (extracted.height !== null) form.setValue('height', extracted.height);
-      if (extracted.weight !== null) form.setValue('weight', extracted.weight);
-      if (extracted.age !== null) form.setValue('age', extracted.age);
-    }
+    const current = form.getValues();
+    form.reset({
+      ...current,
+      bodyFatPercentage: bodyComp.bodyFatPercentage,
+      muscleMass: bodyComp.muscleMass,
+      bmr: bodyComp.bmr,
+      measurementMethod: bodyComp.measurementMethod,
+      ...(extracted?.height != null && { height: extracted.height }),
+      ...(extracted?.weight != null && { weight: extracted.weight }),
+      ...(extracted?.age != null && { age: extracted.age }),
+    });
   }, [store.bodyComposition, store.extractedBodyComposition, form]);
 
   const onSubmit = (data: FormData) => {
     // Set patient data
     store.setPatient({
-      name: data.name,
       age: data.age,
       sex: data.sex,
       height: data.height,
@@ -147,20 +143,6 @@ export function InputStep() {
               {/* Section 2: Patient Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Informations Patient</h3>
-
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nom complet</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Jean Dupont" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField

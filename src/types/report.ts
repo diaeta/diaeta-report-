@@ -1,6 +1,5 @@
 // Patient input data
 export interface PatientData {
-  name: string;
   age: number;
   sex: 'male' | 'female';
   height: number; // cm

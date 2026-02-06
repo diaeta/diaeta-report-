@@ -13,19 +13,18 @@ export function DiaetaReport({ data, generatedDate = new Date() }: DiaetaReportP
 
   return (
     <Document
-      title={`Rapport Diététique - ${data.patient.name}`}
+      title="Rapport Diététique - Diaeta"
       author="Diaeta - Custom Made Diet"
       subject="Analyse de Composition Corporelle et Objectifs Nutritionnels"
       creator="Diaeta Report Generator"
     >
       <Page size="A4" style={styles.page}>
-        <Header patientName={data.patient.name} date={formattedDate} />
+        <Header date={formattedDate} />
 
         <Text style={styles.reportTitle}>Rapport d&apos;Analyse Diététique</Text>
 
         {/* Patient Information Section */}
         <Section title="Informations Patient">
-          <DataRow label="Nom" value={data.patient.name} />
           <DataRow label="Âge" value={`${data.patient.age} ans`} />
           <DataRow label="Sexe" value={translateSex(data.patient.sex)} />
           <DataRow label="Taille" value={`${data.patient.height} cm`} />

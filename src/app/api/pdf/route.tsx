@@ -18,11 +18,7 @@ export async function POST(request: NextRequest) {
     // Generate PDF stream
     const stream = await renderToStream(<DiaetaReport data={data} />);
 
-    // Create safe filename from patient name
-    const safeFilename = data.patient.name
-      .replace(/[^a-zA-Z0-9]/g, '_')
-      .toLowerCase();
-    const filename = `rapport_diaeta_${safeFilename}_${new Date().toISOString().split('T')[0]}.pdf`;
+    const filename = `rapport_diaeta_${new Date().toISOString().split('T')[0]}.pdf`;
 
     // Return streaming response
     return new NextResponse(stream as unknown as ReadableStream, {

@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 // Patient data validation
 export const PatientDataSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100),
   age: z.number().int().min(18, 'Must be 18+').max(120),
   sex: z.enum(['male', 'female']),
   height: z.number().min(100, 'Height must be at least 100cm').max(250),

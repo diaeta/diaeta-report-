@@ -91,10 +91,6 @@ export function ReviewStep() {
         <CardContent className="space-y-2">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-muted-foreground">Nom</p>
-              <p className="font-medium">{patient.name}</p>
-            </div>
-            <div>
               <p className="text-sm text-muted-foreground">Âge</p>
               <p className="font-medium">{patient.age} ans</p>
             </div>
