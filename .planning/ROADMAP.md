@@ -43,6 +43,14 @@ Plans:
 
 **Goal:** User can upload body composition data and provide patient notes with AI-powered extraction
 
+**Plans:** 4 plans (3 waves)
+
+Plans:
+- [ ] 02-01-PLAN.md - Types extension + PDF extraction with TDD
+- [ ] 02-02-PLAN.md - AI extraction with OpenAI structured outputs
+- [ ] 02-03-PLAN.md - Store extension + extraction UI components
+- [ ] 02-04-PLAN.md - Workflow integration + end-to-end verification
+
 **Requirements:**
 - INPUT-01: Upload body composition PDF for automatic extraction
 - INPUT-02: Manually edit/correct extracted values
@@ -135,4 +143,4 @@ Phase 4 (Multi-Language) --- depends on content from Phase 3
 
 ---
 *Roadmap created: 2026-02-06*
-*Last updated: 2026-02-06 after Phase 1 completion*
+*Last updated: 2026-02-06 after Phase 2 planning*
