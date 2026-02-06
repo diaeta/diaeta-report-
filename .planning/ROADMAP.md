@@ -10,6 +10,15 @@
 
 **Goal:** User can generate professional branded reports with validated calculations
 
+**Plans:** 5 plans (4 waves)
+
+Plans:
+- [ ] 01-01-PLAN.md - Project setup + type definitions
+- [ ] 01-02-PLAN.md - TDD: BMR, TDEE, protein, body composition calculations
+- [ ] 01-03-PLAN.md - PDF template + Diaeta branding
+- [ ] 01-04-PLAN.md - Workflow store + UI (Input/Review/Export)
+- [ ] 01-05-PLAN.md - Landing page + end-to-end verification
+
 **Requirements:**
 - REPORT-01: Diaeta branding (logo, colors)
 - REPORT-05: Professional layout template
@@ -104,26 +113,26 @@
 
 | Category | Requirements | Mapped |
 |----------|--------------|--------|
-| Data Input | 7 | 7 ✓ |
-| Calculations | 4 | 4 ✓ |
-| Meal Planning | 5 | 5 ✓ |
-| Report Generation | 5 | 5 ✓ |
-| Educational Content | 10 | 10 ✓ |
-| Validation | 4 | 4 ✓ |
-| **Total** | **35** | **35 ✓** |
+| Data Input | 7 | 7 |
+| Calculations | 4 | 4 |
+| Meal Planning | 5 | 5 |
+| Report Generation | 5 | 5 |
+| Educational Content | 10 | 10 |
+| Validation | 4 | 4 |
+| **Total** | **35** | **35** |
 
 ## Phase Dependencies
 
 ```
 Phase 1 (Foundation)
-    ↓
-Phase 2 (Data Input) ─── depends on document generation from Phase 1
-    ↓
-Phase 3 (Personalization) ─── depends on data extraction from Phase 2
-    ↓
-Phase 4 (Multi-Language) ─── depends on content from Phase 3
+    |
+Phase 2 (Data Input) --- depends on document generation from Phase 1
+    |
+Phase 3 (Personalization) --- depends on data extraction from Phase 2
+    |
+Phase 4 (Multi-Language) --- depends on content from Phase 3
 ```
 
 ---
 *Roadmap created: 2026-02-06*
-*Last updated: 2026-02-06 after initial creation*
+*Last updated: 2026-02-06 after Phase 1 planning*
