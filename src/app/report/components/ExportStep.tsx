@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useReportStore } from '@/lib/store/reportStore';
+import { useSettingsStore } from '@/lib/store/settingsStore';
 
 export function ExportStep() {
   const store = useReportStore();
+  const { dietitianInfo } = useSettingsStore();
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -24,6 +26,9 @@ export function ExportStep() {
         if (!reportData) {
           throw new Error('Données de rapport manquantes');
         }
+
+        // Inject dietitian info from settings store
+        reportData.dietitianInfo = dietitianInfo.name ? dietitianInfo : null;
 
         const response = await fetch('/api/pdf', {
           method: 'POST',
@@ -88,6 +93,11 @@ export function ExportStep() {
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Aperçu du Rapport</CardTitle>
+          {store.comprehensiveReport && (
+            <p className="text-sm text-muted-foreground">
+              Rapport complet généré par IA - {store.comprehensiveReport.generatedAt ? new Date(store.comprehensiveReport.generatedAt).toLocaleString('fr-BE') : ''}
+            </p>
+          )}
         </CardHeader>
         <CardContent>
           {isGenerating && (
@@ -101,7 +111,7 @@ export function ExportStep() {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
-              <p className="text-sm text-muted-foreground">Génération de l&apos;aperçu...</p>
+              <p className="text-sm text-muted-foreground">Génération de l&apos;aperçu PDF...</p>
             </div>
           )}
 

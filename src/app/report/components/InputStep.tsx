@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   PatientDataSchema,
   BodyCompositionSchema,
@@ -35,6 +35,18 @@ import {
   PatientNotesInput,
   CustomFields,
 } from '@/components/extraction';
+import type { MedicalCondition } from '@/types/report';
+
+const CONDITION_OPTIONS: { value: MedicalCondition; label: string }[] = [
+  { value: 'diabetes_t2', label: 'Diabète de type 2' },
+  { value: 'insulin_resistance', label: 'Résistance à l\'insuline' },
+  { value: 'hypertension', label: 'Hypertension artérielle' },
+  { value: 'pcos', label: 'SOPK (Syndrome des ovaires polykystiques)' },
+  { value: 'hypothyroidism', label: 'Hypothyroïdie' },
+  { value: 'hypercholesterolemia', label: 'Hypercholestérolémie' },
+  { value: 'obesity', label: 'Obésité' },
+  { value: 'other', label: 'Autre' },
+];
 
 // Combined form schema - body composition fields are now optional since they can be filled from extraction
 const FormSchema = z.object({
@@ -59,6 +71,8 @@ type FormData = z.infer<typeof FormSchema>;
 
 export function InputStep() {
   const store = useReportStore();
+  const [selectedConditions, setSelectedConditions] = useState<MedicalCondition[]>(store.conditions);
+  const [medications, setMedications] = useState(store.medications);
 
   const form = useForm<FormData>({
     resolver: zodResolver(FormSchema),
@@ -95,6 +109,14 @@ export function InputStep() {
     });
   }, [store.bodyComposition, store.extractedBodyComposition, form]);
 
+  const toggleCondition = (condition: MedicalCondition) => {
+    setSelectedConditions((prev) =>
+      prev.includes(condition)
+        ? prev.filter((c) => c !== condition)
+        : [...prev, condition]
+    );
+  };
+
   const onSubmit = (data: FormData) => {
     // Set patient data
     store.setPatient({
@@ -116,6 +138,10 @@ export function InputStep() {
     // Set activity level and goal
     store.setActivityLevel(data.activityLevel);
     store.setGoal(data.goal);
+
+    // Set conditions and medications
+    store.setConditions(selectedConditions);
+    store.setMedications(medications);
 
     // Calculate targets
     store.calculateTargets();
@@ -296,6 +322,45 @@ export function InputStep() {
                     )}
                   />
                 </div>
+              </div>
+
+              {/* Section: Medical Conditions */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Conditions médicales</h3>
+                <p className="text-sm text-muted-foreground">
+                  Sélectionnez les conditions médicales du patient pour personnaliser le rapport.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {CONDITION_OPTIONS.map((option) => (
+                    <label
+                      key={option.value}
+                      className={`flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-colors ${
+                        selectedConditions.includes(option.value)
+                          ? 'border-[#8cc63f] bg-[#8cc63f]/5'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedConditions.includes(option.value)}
+                        onChange={() => toggleCondition(option.value)}
+                        className="w-4 h-4 rounded border-gray-300 text-[#8cc63f] focus:ring-[#8cc63f]"
+                      />
+                      <span className="text-sm">{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Section: Medications */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Médicaments</h3>
+                <textarea
+                  value={medications}
+                  onChange={(e) => setMedications(e.target.value)}
+                  placeholder="Listez les médicaments du patient (ex: Metformine 500mg, Amlodipine 5mg...)"
+                  className="w-full min-h-[80px] rounded-md border border-gray-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#8cc63f] focus:border-transparent resize-y"
+                />
               </div>
 
               {/* Section 4: Patient Notes */}

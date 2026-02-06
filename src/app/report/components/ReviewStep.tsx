@@ -3,9 +3,24 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useReportStore } from '@/lib/store/reportStore';
+import { useSettingsStore } from '@/lib/store/settingsStore';
+import { generateReportAction } from '@/app/actions/generate-report';
+import type { GenerationRequest } from '@/types/report';
+
+const CONDITION_LABELS: Record<string, string> = {
+  diabetes_t2: 'Diabète de type 2',
+  insulin_resistance: 'Résistance à l\'insuline',
+  hypertension: 'Hypertension artérielle',
+  pcos: 'SOPK',
+  hypothyroidism: 'Hypothyroïdie',
+  hypercholesterolemia: 'Hypercholestérolémie',
+  obesity: 'Obésité',
+  other: 'Autre',
+};
 
 export function ReviewStep() {
   const store = useReportStore();
+  const { dietitianInfo } = useSettingsStore();
   const {
     patient,
     bodyComposition,
@@ -16,6 +31,11 @@ export function ReviewStep() {
     fastingWindow,
     customProteinRatio,
     extractedNotes,
+    conditions,
+    medications,
+    patientNotes,
+    isGeneratingReport,
+    generationError,
   } = store;
 
   if (!patient || !bodyComposition || !bodyFatAnalysis || !targets) {
@@ -30,8 +50,41 @@ export function ReviewStep() {
     );
   }
 
-  const handleApprove = () => {
-    // Set placeholder content (in phase 3 this will be AI-generated)
+  const handleGenerate = async () => {
+    store.setIsGeneratingReport(true);
+    store.setGenerationError(null);
+
+    const request: GenerationRequest = {
+      patient,
+      bodyComposition,
+      targets,
+      bodyFatAnalysis,
+      activityLevel: activityLevel!,
+      goal: goal!,
+      conditions,
+      medications,
+      extractedNotes,
+      patientNotes,
+      fastingWindow,
+      customProteinRatio,
+      dietitianInfo: dietitianInfo.name ? dietitianInfo : null,
+    };
+
+    const result = await generateReportAction(request);
+
+    if (result.success) {
+      store.setComprehensiveReport(result.report);
+      store.approve();
+      store.setStep('export');
+    } else {
+      store.setGenerationError(result.error);
+    }
+
+    store.setIsGeneratingReport(false);
+  };
+
+  const handleQuickExport = () => {
+    // Legacy: skip AI generation and export with simple content
     store.setGeneratedContent({
       recommendations: [
         'Maintenir une hydratation adéquate tout au long de la journée',
@@ -47,7 +100,6 @@ export function ReviewStep() {
         'Ce rapport est fourni à titre informatif uniquement et ne remplace pas un avis médical professionnel.',
       generatedAt: new Date(),
     });
-
     store.approve();
     store.setStep('export');
   };
@@ -109,6 +161,35 @@ export function ReviewStep() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Medical Context */}
+      {(conditions.length > 0 || medications) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">Contexte Médical</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {conditions.length > 0 && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Conditions</p>
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {conditions.map((c) => (
+                    <span key={c} className="px-2 py-1 bg-[#0096c9]/10 text-[#0096c9] text-sm rounded-md">
+                      {CONDITION_LABELS[c] || c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {medications && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Médicaments</p>
+                <p className="text-sm mt-1">{medications}</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Body Composition */}
       <Card>
@@ -216,24 +297,6 @@ export function ReviewStep() {
                 <p className="font-medium">
                   {fastingWindow.eatingStartTime} - {fastingWindow.eatingEndTime}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {(() => {
-                    const [startHour, startMin] = fastingWindow.eatingStartTime
-                      .split(':')
-                      .map(Number);
-                    const [endHour, endMin] = fastingWindow.eatingEndTime.split(':').map(Number);
-                    const startMinutes = startHour * 60 + startMin;
-                    const endMinutes = endHour * 60 + endMin;
-                    const eatingWindowMinutes =
-                      endMinutes > startMinutes
-                        ? endMinutes - startMinutes
-                        : 1440 - startMinutes + endMinutes;
-                    const fastingWindowMinutes = 1440 - eatingWindowMinutes;
-                    const eatingHours = Math.floor(eatingWindowMinutes / 60);
-                    const fastingHours = Math.floor(fastingWindowMinutes / 60);
-                    return `${fastingHours}h de jeûne / ${eatingHours}h d'alimentation`;
-                  })()}
-                </p>
               </div>
             )}
             {customProteinRatio !== null && (
@@ -241,9 +304,6 @@ export function ReviewStep() {
                 <p className="text-sm text-muted-foreground">Ratio protéines personnalisé</p>
                 <p className="font-medium">
                   {customProteinRatio.toFixed(1)} g/kg
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Au lieu du ratio calculé de {targets.proteinRatioUsed.toFixed(1)} g/kg
                 </p>
               </div>
             )}
@@ -294,14 +354,16 @@ export function ReviewStep() {
                 <p className="text-sm">{extractedNotes.otherNotes}</p>
               </div>
             )}
-            <div className="pt-2 border-t">
-              <p className="text-xs text-muted-foreground">
-                Confiance de l&apos;extraction:{' '}
-                <span className="font-medium capitalize">{extractedNotes.confidence}</span>
-              </p>
-            </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Generation Error */}
+      {generationError && (
+        <div className="bg-red-50 border border-red-200 rounded-md p-4">
+          <p className="text-sm text-red-600 font-medium">Erreur de génération</p>
+          <p className="text-sm text-red-500 mt-1">{generationError}</p>
+        </div>
       )}
 
       {/* Action Buttons */}
@@ -310,15 +372,43 @@ export function ReviewStep() {
           onClick={handleBack}
           variant="outline"
           className="flex-1"
+          disabled={isGeneratingReport}
         >
           Modifier
         </Button>
         <Button
-          onClick={handleApprove}
+          onClick={handleGenerate}
           className="flex-1 bg-[#8cc63f] hover:bg-[#7ab32f] text-white"
+          disabled={isGeneratingReport}
         >
-          Approuver et Générer PDF
+          {isGeneratingReport ? (
+            <span className="flex items-center gap-2">
+              <svg
+                className="animate-spin h-4 w-4"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+              Génération en cours...
+            </span>
+          ) : (
+            'Générer le rapport complet'
+          )}
         </Button>
+      </div>
+
+      {/* Quick export option */}
+      <div className="text-center">
+        <button
+          onClick={handleQuickExport}
+          className="text-sm text-muted-foreground underline hover:text-[#0096c9] transition-colors"
+          disabled={isGeneratingReport}
+        >
+          Export rapide (sans IA, 1 page)
+        </button>
       </div>
     </div>
   );

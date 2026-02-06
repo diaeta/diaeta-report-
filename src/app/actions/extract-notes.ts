@@ -39,9 +39,9 @@ export async function extractNotesAction(formData: FormData): Promise<Extraction
     console.error('AI extraction error:', error);
 
     // Handle missing API key specifically
-    if (error instanceof Error && error.message?.includes('OPENAI_API_KEY')) {
+    if (error instanceof Error && error.message?.includes('ANTHROPIC_API_KEY')) {
       return {
-        error: 'OpenAI API key not configured. Please enter data manually.',
+        error: 'Anthropic API key not configured. Please enter data manually.',
         data: null
       };
     }
@@ -76,9 +76,9 @@ export async function extractNotesFromText(notes: string): Promise<ExtractionRes
     console.error('AI extraction error:', error);
 
     // Handle missing API key specifically
-    if (error instanceof Error && error.message?.includes('OPENAI_API_KEY')) {
+    if (error instanceof Error && error.message?.includes('ANTHROPIC_API_KEY')) {
       return {
-        error: 'OpenAI API key not configured. Please enter data manually.',
+        error: 'Anthropic API key not configured. Please enter data manually.',
         data: null
       };
     }

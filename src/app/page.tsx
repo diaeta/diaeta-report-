@@ -6,11 +6,16 @@ export default function Home() {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#8cc63f] flex items-center justify-center">
-            <span className="text-white font-bold text-xl">D</span>
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#8cc63f] flex items-center justify-center">
+              <span className="text-white font-bold text-xl">D</span>
+            </div>
+            <span className="text-xl font-semibold">Diaeta</span>
           </div>
-          <span className="text-xl font-semibold">Diaeta</span>
+          <Link href="/settings" className="text-sm text-muted-foreground hover:text-[#0096c9] transition-colors">
+            Paramètres
+          </Link>
         </div>
       </header>
 

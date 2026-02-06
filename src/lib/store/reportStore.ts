@@ -12,6 +12,8 @@ import {
   type ExtractedBodyComposition,
   type ExtractedPatientNotes,
   type FastingWindow,
+  type MedicalCondition,
+  type ComprehensiveReport,
 } from '@/types/report';
 import {
   calculateBMR,
@@ -31,7 +33,12 @@ interface ReportStore {
   targets: NutritionalTargets | null;
   bodyFatAnalysis: BodyFatAnalysis | null;
   generatedContent: GeneratedContent | null;
+  comprehensiveReport: ComprehensiveReport | null;
+  conditions: MedicalCondition[];
+  medications: string;
   approved: boolean;
+  isGeneratingReport: boolean;
+  generationError: string | null;
 
   // Extraction state
   pdfFile: File | null;
@@ -52,6 +59,11 @@ interface ReportStore {
   setGoal: (goal: NutritionGoal) => void;
   calculateTargets: () => void;
   setGeneratedContent: (content: GeneratedContent) => void;
+  setComprehensiveReport: (report: ComprehensiveReport) => void;
+  setConditions: (conditions: MedicalCondition[]) => void;
+  setMedications: (medications: string) => void;
+  setIsGeneratingReport: (v: boolean) => void;
+  setGenerationError: (error: string | null) => void;
   approve: () => void;
   reset: () => void;
   getReportData: () => ReportData | null;
@@ -80,7 +92,12 @@ export const useReportStore = create<ReportStore>((set, get) => ({
   targets: null,
   bodyFatAnalysis: null,
   generatedContent: null,
+  comprehensiveReport: null,
+  conditions: [],
+  medications: '',
   approved: false,
+  isGeneratingReport: false,
+  generationError: null,
 
   // Extraction initial state
   pdfFile: null,
@@ -186,6 +203,16 @@ export const useReportStore = create<ReportStore>((set, get) => ({
 
   setGeneratedContent: (content) => set({ generatedContent: content }),
 
+  setComprehensiveReport: (report) => set({ comprehensiveReport: report }),
+
+  setConditions: (conditions) => set({ conditions }),
+
+  setMedications: (medications) => set({ medications }),
+
+  setIsGeneratingReport: (v) => set({ isGeneratingReport: v }),
+
+  setGenerationError: (error) => set({ generationError: error }),
+
   approve: () => set({ approved: true }),
 
   reset: () =>
@@ -198,7 +225,12 @@ export const useReportStore = create<ReportStore>((set, get) => ({
       targets: null,
       bodyFatAnalysis: null,
       generatedContent: null,
+      comprehensiveReport: null,
+      conditions: [],
+      medications: '',
       approved: false,
+      isGeneratingReport: false,
+      generationError: null,
       pdfFile: null,
       extractedBodyComposition: null,
       patientNotes: '',
@@ -325,6 +357,10 @@ export const useReportStore = create<ReportStore>((set, get) => ({
       targets: state.targets,
       bodyFatAnalysis: state.bodyFatAnalysis,
       generatedContent: state.generatedContent,
+      comprehensiveReport: state.comprehensiveReport,
+      conditions: state.conditions,
+      medications: state.medications,
+      dietitianInfo: null, // Will be filled from settingsStore at call site
       approved: state.approved,
     };
   },

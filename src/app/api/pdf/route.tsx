@@ -15,6 +15,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Ensure default values for new fields
+    if (!data.conditions) data.conditions = [];
+    if (!data.medications) data.medications = '';
+
     // Generate PDF stream
     const stream = await renderToStream(<DiaetaReport data={data} />);
 
