@@ -61,3 +61,44 @@ export interface GeneratedContent {
   disclaimer: string;
   generatedAt: Date;
 }
+
+// Confidence level for AI/extraction results
+export type ConfidenceLevel = 'high' | 'medium' | 'low';
+
+// Extracted body composition from PDF (values can be null if not found)
+export interface ExtractedBodyComposition {
+  bodyFatPercentage: number | null;
+  muscleMass: number | null;
+  bmr: number | null;
+  weight: number | null;
+  height: number | null;
+  age: number | null;
+  confidence: Record<string, ConfidenceLevel>;
+}
+
+// AI-extracted patient notes
+export interface ExtractedPatientNotes {
+  allergies: string[];
+  foodPreferences: string[];
+  foodDislikes: string[];
+  culturalBackground: string | null;
+  healthConditions: string[];
+  otherNotes: string | null;
+  confidence: ConfidenceLevel;
+}
+
+// Custom fasting window
+export interface FastingWindow {
+  eatingStartTime: string; // HH:mm format
+  eatingEndTime: string;   // HH:mm format
+}
+
+// Extended report data for Phase 2
+export interface PatientInput {
+  patientData: PatientData;
+  bodyComposition: BodyComposition;
+  patientNotes: string;
+  extractedNotes: ExtractedPatientNotes | null;
+  fastingWindow: FastingWindow;
+  customProteinRatio: number | null; // g/kg, null = use calculated default
+}

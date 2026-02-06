@@ -50,6 +50,25 @@ export const ProteinInputSchema = z.object({
   activityLevel: z.enum(['sedentary', 'active', 'athlete']),
 });
 
+// Fasting window validation
+export const FastingWindowSchema = z.object({
+  eatingStartTime: z.string().regex(/^\d{2}:\d{2}$/, 'Must be HH:mm format'),
+  eatingEndTime: z.string().regex(/^\d{2}:\d{2}$/, 'Must be HH:mm format'),
+});
+
+// Custom protein ratio validation
+export const CustomProteinRatioSchema = z.number().min(0.5).max(3.5).nullable();
+
+// Extracted body composition validation (all nullable)
+export const ExtractedBodyCompositionSchema = z.object({
+  bodyFatPercentage: z.number().min(2).max(60).nullable(),
+  muscleMass: z.number().min(10).max(100).nullable(),
+  bmr: z.number().min(800).max(4000).nullable(),
+  weight: z.number().min(30).max(300).nullable(),
+  height: z.number().min(100).max(250).nullable(),
+  age: z.number().int().min(1).max(120).nullable(),
+});
+
 // Type exports for use with z.infer
 export type PatientDataInput = z.infer<typeof PatientDataSchema>;
 export type BodyCompositionInput = z.infer<typeof BodyCompositionSchema>;
