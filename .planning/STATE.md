@@ -4,11 +4,11 @@
 
 **Milestone:** 1 (v1 Release)
 **Phase:** 2 of 4 (Data Input & Extraction)
-**Plan:** 1 of ? (complete)
+**Plan:** 3 of 4 (complete)
 **Status:** In Progress
-**Last activity:** 2026-02-06 - Completed 02-01-PLAN.md
+**Last activity:** 2026-02-06 - Completed 02-03-PLAN.md
 
-**Progress:** █░░░░ (Phase 1: 5/5 complete, Phase 2: 1/? complete)
+**Progress:** ████░ (Phase 1: 5/5 complete, Phase 2: 3/4 complete)
 
 ## Project Reference
 
@@ -24,11 +24,11 @@ See: .planning/PROJECT.md (updated 2026-02-06)
 | Phase | Name | Status | Plans | Requirements |
 |-------|------|--------|-------|--------------|
 | 1 | Foundation & Document Generation | ● Complete | 5/5 | 9 |
-| 2 | Data Input & Extraction | ◐ In Progress | 1/? | 7 |
+| 2 | Data Input & Extraction | ◐ In Progress | 3/4 | 7 |
 | 3 | Personalization & Content | ○ Pending | 0/? | 16 |
 | 4 | Multi-Language Support | ○ Pending | 0/? | 3 |
 
-**Overall:** 6/20 plans complete (30%)
+**Overall:** 8/20 plans complete (40%)
 
 ## Accumulated Context
 
@@ -54,12 +54,19 @@ See: .planning/PROJECT.md (updated 2026-02-06)
 | Regex parsing for body composition | Deterministic parsing for structured PDF data | 02-01 | No AI costs, instant parsing, handles French and English labels |
 | Null for missing extraction values | Graceful degradation when PDF lacks fields | 02-01 | UI can prompt user to fill missing values manually |
 | TDD for extraction logic | Pure functions ideal for test-first development | 02-01 | 24 tests ensure regex patterns work for all PDF formats |
+| gpt-4o-mini for AI extraction | Cost-effective extraction at 1/10th gpt-4o cost | 02-02 | AI-powered note extraction affordable at scale |
+| Self-reported confidence scoring | OpenAI logprobs empty with json_schema format | 02-02 | Model self-assesses extraction confidence (high/medium/low) |
+| Extended existing Zustand store | Extraction state as part of report workflow | 02-03 | Single store for entire workflow, no separate extraction context |
+| applyExtractedToBodyComposition bridge | User reviews before values affect calculations | 02-03 | Extracted data requires explicit approval via button click |
+| Native file input with drag-and-drop | No react-dropzone dependency needed | 02-03 | Lighter bundle, Tailwind-styled drop zone with HTML5 drag events |
+| Field-level confidence badges | Show extraction quality per value | 02-03 | Users can prioritize reviewing low-confidence fields |
 
 ### Tech Stack Established
 
 - **Frontend:** Next.js 15, React 19, TypeScript 5
 - **Styling:** Tailwind CSS with CSS variables
 - **PDF:** @react-pdf/renderer 4.2.0, unpdf (extraction)
+- **AI:** OpenAI SDK (gpt-4o-mini for extraction)
 - **Validation:** Zod 3.24.1
 - **State:** Zustand 5.0.2
 - **Forms:** react-hook-form 7.54.2
@@ -92,13 +99,15 @@ Continue Phase 2 execution - next plans TBD.
 | 2026-02-06 | Plan 01-05 executed | Landing page + verification (3 min) |
 | 2026-02-06 | Phase 1 complete | All 5 plans, 44 tests, 36 files, 15 commits |
 | 2026-02-06 | Plan 02-01 executed | PDF extraction with TDD (6 min, 24 tests, 4 commits) |
+| 2026-02-06 | Plan 02-02 executed | AI note extraction (4 min, OpenAI integration, 2 commits) |
+| 2026-02-06 | Plan 02-03 executed | Extraction UI components (4 min, 6 files, 4 commits) |
 
 ## Session Continuity
 
 **Last session:** 2026-02-06
-**Stopped at:** Completed 02-01-PLAN.md
+**Stopped at:** Completed 02-03-PLAN.md
 **Resume file:** None
 
 ---
 *State initialized: 2026-02-06*
-*Last updated: 2026-02-06 after 02-01 completion*
+*Last updated: 2026-02-06 after 02-03 completion*
