@@ -2,7 +2,6 @@
 
 import { z } from 'zod';
 import { extractTextFromPDF, extractBodyCompositionFromText } from '@/lib/extraction/pdf';
-import { ExtractedBodyCompositionSchema } from '@/lib/validation/schemas';
 import type { ExtractedBodyComposition } from '@/types/report';
 
 // Server action result type
@@ -71,19 +70,10 @@ export async function extractPDFAction(
     // Parse body composition from text
     const extracted = extractBodyCompositionFromText(text);
 
-    // Validate extracted data
-    const validation = ExtractedBodyCompositionSchema.safeParse(extracted);
-
-    if (!validation.success) {
-      return {
-        error: `Invalid extracted data: ${validation.error.errors[0]?.message || 'Unknown error'}`,
-        data: null,
-      };
-    }
-
+    // Return extracted data as-is — user reviews and edits before use
     return {
       error: null,
-      data: validation.data,
+      data: extracted,
     };
 
   } catch (error) {
